@@ -703,8 +703,8 @@
     getData: function () { return DATA; }
   };
 
-  // PWA: cache the full offline bank when hosted over HTTPS, and show iPhone
-  // users the one-time "Add to Home Screen" instructions.
+  // PWA: cache the text bank first, then let the user fill the image cache
+  // progressively. This avoids a huge Service Worker install on slow networks.
   function setupPWA() {
     var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -723,21 +723,157 @@
         });
       }
     }
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
-      var offlinePill = document.querySelector('.offline-pill');
-      var register = function () {
-        if (offlinePill) offlinePill.textContent = '缓存中';
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (err) {
-          if (offlinePill) offlinePill.textContent = '在线';
-          console.warn('Service worker registration failed', err);
-        });
-        navigator.serviceWorker.ready.then(function () {
-          if (offlinePill) offlinePill.textContent = '离线可用';
-        }).catch(function () {});
-      };
-      if (document.readyState === 'complete') register();
-      else window.addEventListener('load', register);
+    if (!('serviceWorker' in navigator) || !('caches' in window) ||
+        !(location.protocol === 'https:' || location.protocol === 'http:')) return;
+
+    var CACHE_NAME = 'geo-quiz-v2.2.0';
+    var offlinePill = document.querySelector('.offline-pill');
+    var panel = $('offlineCachePanel');
+    var cacheText = $('offlineCacheText');
+    var cacheBtn = $('cacheImagesBtn');
+    var cacheBar = $('cacheProgressBar');
+    var cacheTip = $('offlineCacheTip');
+    var assets = null;
+    var assetsTotal = 0;
+    var assetsCached = 0;
+    var cachingAll = false;
+    var cacheFailed = false;
+    var swReady = false;
+
+    function getAssets() {
+      if (assets) return Promise.resolve(assets);
+      return fetch('./offline-assets.json').then(function (r) {
+        if (!r.ok) throw new Error('assets list unavailable');
+        return r.json();
+      }).then(function (data) {
+        assets = data.assets || [];
+        assetsTotal = assets.length;
+        return assets;
+      });
     }
+
+    function updateCacheUI() {
+      if (!panel) return;
+      panel.hidden = false;
+      var complete = assetsTotal > 0 && assetsCached >= assetsTotal;
+      if (complete) {
+        if (offlinePill) offlinePill.textContent = '离线可用';
+        if (cacheText) cacheText.textContent = '文字题库和全部原卷图片已缓存';
+        if (cacheBtn) { cacheBtn.hidden = true; cacheBtn.disabled = true; }
+        if (cacheBar) cacheBar.style.width = '100%';
+        if (cacheTip) cacheTip.textContent = '全部内容已可离线使用。';
+        return;
+      }
+      if (offlinePill) offlinePill.textContent = '文字可离线';
+      if (cacheText) cacheText.textContent = '文字题库已可离线；原卷图片已缓存 ' + assetsCached + ' / ' + assetsTotal;
+      if (cacheBtn) {
+        cacheBtn.hidden = false;
+        cacheBtn.disabled = cachingAll;
+        cacheBtn.textContent = cachingAll ? '缓存中…' : (assetsCached ? '继续缓存图片' : '缓存全部图片');
+      }
+      if (cacheBar) cacheBar.style.width = Math.max(2, Math.round(assetsCached / Math.max(1, assetsTotal) * 100)) + '%';
+      if (cacheTip) {
+        if (cacheFailed) cacheTip.textContent = '部分图片缓存失败，检查网络后可点“继续缓存图片”。';
+        else if (cachingAll) cacheTip.textContent = '正在缓存，请保持联网并让页面留在前台。';
+        else cacheTip.textContent = '原卷图片约 32MB，建议连 Wi-Fi；也可以不点，打开某张图时会自动缓存。';
+      }
+    }
+
+    function refreshCache() {
+      return getAssets().then(function (list) {
+        return caches.open(CACHE_NAME).then(function (cache) {
+          return cache.keys();
+        }).then(function (keys) {
+          var have = {};
+          keys.forEach(function (req) { have[new URL(req.url).pathname] = true; });
+          assetsCached = 0;
+          list.forEach(function (u) {
+            if (have[new URL(u, location.href).pathname]) assetsCached++;
+          });
+          updateCacheUI();
+          return assetsCached;
+        });
+      });
+    }
+
+    function startCacheAll() {
+      if (cachingAll) return;
+      if (navigator.onLine === false) {
+        cacheFailed = true;
+        updateCacheUI();
+        return;
+      }
+      cachingAll = true;
+      cacheFailed = false;
+      try { localStorage.setItem('geoWantAllImages', '1'); } catch (e) {}
+      updateCacheUI();
+      getAssets().then(function (list) {
+        return caches.open(CACHE_NAME).then(function (cache) {
+          var index = 0;
+          var failed = 0;
+          var done = 0;
+          function next() {
+            if (index >= list.length) return Promise.resolve();
+            var absolute = new URL(list[index++], location.href).href;
+            return cache.match(absolute).then(function (hit) {
+              if (hit) return null;
+              return fetch(absolute, { cache: 'no-cache' }).then(function (resp) {
+                if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : '0'));
+                return cache.put(absolute, resp);
+              });
+            }).catch(function () { failed++; }).then(function () {
+              done++;
+              if (done % 8 === 0) refreshCache();
+            });
+          }
+          function worker() {
+            return next().then(function () { return index < list.length ? worker() : null; });
+          }
+          return Promise.all([worker(), worker(), worker(), worker()]).then(function () {
+            return refreshCache();
+          }).then(function () {
+            cachingAll = false;
+            if (failed) cacheFailed = true;
+            if (assetsCached >= assetsTotal) {
+              try { localStorage.setItem('geoWantAllImages', '0'); } catch (e) {}
+            }
+            updateCacheUI();
+          });
+        });
+      }).catch(function () {
+        cachingAll = false;
+        cacheFailed = true;
+        updateCacheUI();
+      });
+    }
+
+    if (cacheBtn) cacheBtn.addEventListener('click', startCacheAll);
+    window.addEventListener('online', function () {
+      if (swReady && !cachingAll && navigator.onLine && assetsCached < assetsTotal) {
+        var want = false;
+        try { want = localStorage.getItem('geoWantAllImages') === '1'; } catch (e) {}
+        if (want) startCacheAll();
+      }
+    });
+
+    var register = function () {
+      if (offlinePill) offlinePill.textContent = '缓存中';
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (err) {
+        if (offlinePill) offlinePill.textContent = '在线';
+        console.warn('Service worker registration failed', err);
+      });
+      navigator.serviceWorker.ready.then(function () {
+        swReady = true;
+        if (offlinePill) offlinePill.textContent = '文字可离线';
+        return refreshCache();
+      }).then(function () {
+        var want = false;
+        try { want = localStorage.getItem('geoWantAllImages') === '1'; } catch (e) {}
+        if (want && assetsCached < assetsTotal && navigator.onLine) startCacheAll();
+      }).catch(function () {});
+    };
+    if (document.readyState === 'complete') register();
+    else window.addEventListener('load', register);
   }
   setupPWA();
 })();

@@ -68,6 +68,29 @@ body.modal-open { overflow: hidden; }
   width: 30px; height: 30px; border: 0; background: transparent;
   color: #9a7a45; font-size: 22px; line-height: 1; cursor: pointer;
 }
+.offline-cache-panel {
+  margin: 12px 0 0;
+  padding: 12px 13px;
+  border: 1px solid #b8e1d0;
+  border-radius: 14px;
+  background: #eef8f3;
+  color: #234f43;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.offline-cache-panel[hidden] { display: none; }
+.cache-title { color: #0b6256; font-size: 13px; font-weight: 800; }
+.cache-status { margin-top: 2px; }
+.cache-progress { height: 6px; margin: 8px 0; overflow: hidden; border-radius: 99px; background: #d2e7df; }
+.cache-progress-bar { width: 2%; height: 100%; border-radius: 99px; background: var(--teal); transition: width .2s; }
+.cache-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.cache-tip { flex: 1; min-width: 180px; color: #456a5e; font-size: 11px; line-height: 1.55; }
+.cache-btn {
+  padding: 8px 10px; border: 0; border-radius: 9px;
+  background: var(--teal); color: #fffaf0; font-size: 12px; font-weight: 800;
+  white-space: nowrap; cursor: pointer;
+}
+.cache-btn:disabled { opacity: .55; cursor: default; }
 .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .brand-mark {
   width: 34px; height: 34px; flex: 0 0 34px; border-radius: 11px;

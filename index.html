@@ -51,7 +51,16 @@
       <div id="iosInstallHint" class="ios-install-hint" hidden>
         <button type="button" class="hint-close" id="iosHintClose" aria-label="关闭提示">×</button>
         <div class="hint-title">iPhone 离线用法</div>
-        <div>请用 <strong>Safari</strong> 打开本页 → 点“分享” → “添加到主屏幕”。首次打开请保持联网，等题库缓存完成后即可离线；如果在微信或 QQ 里打开，请先点右上角 … → “在 Safari 中打开”。</div>
+        <div>请用 <strong>Safari</strong> 打开本页 → 点“分享” → “添加到主屏幕”。首次打开保持联网，等右上角显示“文字可离线”后，文字题和答案就能离线；原卷图片可以点“缓存全部图片”，或在打开某张图时自动缓存。如果在微信或 QQ 里打开，请先点右上角 … → “在 Safari 中打开”。</div>
+      </div>
+      <div id="offlineCachePanel" class="offline-cache-panel" hidden>
+        <div class="cache-title">离线图片缓存</div>
+        <div id="offlineCacheText" class="cache-status">正在准备文字题库缓存…</div>
+        <div class="cache-progress"><div id="cacheProgressBar" class="cache-progress-bar"></div></div>
+        <div class="cache-row">
+          <div id="offlineCacheTip" class="cache-tip">原卷图片约 32MB，建议连 Wi-Fi；也可以不点，打开某张图时会自动缓存。</div>
+          <button id="cacheImagesBtn" class="cache-btn" type="button">缓存全部图片</button>
+        </div>
       </div>
       <div class="result-info" id="resultInfo" aria-live="polite"></div>
       <section id="results" class="results" aria-label="搜索结果"></section>
