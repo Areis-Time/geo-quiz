@@ -1,0 +1,30 @@
+{
+  "id": "./",
+  "name": "地理小博士题库",
+  "short_name": "地理题库",
+  "description": "地理小博士题库：706 条地理竞赛题，支持离线搜索。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4efe4",
+  "theme_color": "#0b6e69",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "books"],
+  "prefer_related_applications": false
+}

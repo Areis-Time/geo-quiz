@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b6e69">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="地理题库">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>地理小博士题库</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">地</div>
+        <div>
+          <div class="brand-title">地理小博士题库</div>
+          <div class="brand-sub">离线检索 · 输入关键词找原题</div>
+        </div>
+        <div class="offline-pill">离线</div>
+      </div>
+      <div class="search-shell">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.4"></circle>
+          <path d="M15.7 15.7 21 21"></path>
+        </svg>
+        <input id="searchInput" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="输入关键词，如：三江源 水土流失" aria-label="搜索题目">
+        <button id="clearBtn" class="clear-btn" type="button" aria-label="清空搜索" hidden>×</button>
+      </div>
+      <div class="filters">
+        <div class="chips" id="categoryChips" role="tablist" aria-label="题库分类">
+          <button class="chip active" type="button" data-category="all">全部</button>
+          <button class="chip" type="button" data-category="2026">2026</button>
+          <button class="chip" type="button" data-category="历年">历年</button>
+        </div>
+        <select id="sourceSelect" aria-label="按来源筛选">
+          <option value="">全部来源</option>
+        </select>
+      </div>
+    </header>
+
+    <main>
+      <div id="iosInstallHint" class="ios-install-hint" hidden>
+        <button type="button" class="hint-close" id="iosHintClose" aria-label="关闭提示">×</button>
+        <div class="hint-title">iPhone 离线用法</div>
+        <div>请用 <strong>Safari</strong> 打开本页 → 点“分享” → “添加到主屏幕”。首次打开请保持联网，等题库缓存完成后即可离线；如果在微信或 QQ 里打开，请先点右上角 … → “在 Safari 中打开”。</div>
+      </div>
+      <div class="result-info" id="resultInfo" aria-live="polite"></div>
+      <section id="results" class="results" aria-label="搜索结果"></section>
+      <div id="empty" class="empty" hidden>
+        <div class="empty-mark" aria-hidden="true">⌕</div>
+        <div class="empty-title" id="emptyTitle">输入关键词开始找题</div>
+        <div id="emptyHint">可以同时输入多个词，用空格隔开。比如：洋流 寒流</div>
+        <div class="suggestions" id="suggestions">
+          <button class="suggestion" type="button">三江源</button>
+          <button class="suggestion" type="button">水土流失</button>
+          <button class="suggestion" type="button">洋流</button>
+          <button class="suggestion" type="button">冻土</button>
+          <button class="suggestion" type="button">水循环</button>
+          <button class="suggestion" type="button">人口迁移</button>
+          <button class="suggestion" type="button">板块运动</button>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      离线题库 · 校准版 v2.1<br>
+      706 条题目已逐一联网核验；保留原答案与校准答案；5 题来源不可信，仅供参考。
+    </footer>
+  </div>
+
+  <section id="detail" class="detail" hidden aria-label="题目详情">
+    <div class="detail-head">
+      <button id="detailBack" class="back-btn" type="button">← 返回</button>
+      <div class="detail-title">
+        <div class="detail-source" id="detailSource"></div>
+        <div class="detail-label" id="detailLabel"></div>
+      </div>
+    </div>
+    <div class="detail-body" id="detailBody"></div>
+  </section>
+
+  <div id="lightbox" class="lightbox" hidden aria-label="查看大图">
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="关闭大图">×</button>
+    <img id="lightboxImg" alt="原题图片">
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
